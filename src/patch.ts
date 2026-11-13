@@ -2226,7 +2226,6 @@ function applyChanges(
       // Determine the parent node where the new child will be inserted
       let parent: TreeNode;
       let aotAppendAtDocumentEnd = false;
-      let skipAotCommentNormalization = false;
       if (isTable(child)) {
         parent = original;
       } else if (is_table_array) {
@@ -2236,15 +2235,22 @@ function applyChanges(
         // to properly account for other items, comments, and nesting
         const document = original as Document;
         const pathKey = JSON.stringify(parent_path);
-        const cachedAppend = aotAppendCache?.pathKey === pathKey &&
+        let cachedAppend = aotAppendCache?.pathKey === pathKey &&
           aotAppendCache.entryIndex + 1 === index &&
           aotAppendCache.documentIndex === document.items.length &&
           document.items[aotAppendCache.documentIndex - 1] === aotAppendCache.entry
           ? aotAppendCache
           : undefined;
         const lastCachedEntryItem = cachedAppend?.entry.items[cachedAppend.entry.items.length - 1];
-        skipAotCommentNormalization = !!cachedAppend &&
+        const skipAotCommentNormalization = !!cachedAppend &&
           (!lastCachedEntryItem || !isComment(lastCachedEntryItem));
+        // Promoting comments splices Document items, so it must run before the insertion index is
+        // resolved: afterwards the index would point before the last entry (comment between entries).
+        if (!skipAotCommentNormalization && !isInteger(last(parent_path))) {
+          const documentItemCount = document.items.length;
+          normalizeAotEntryComments(document, true);
+          if (document.items.length !== documentItemCount) cachedAppend = undefined;
+        }
         const before = cachedAppend
           ? cachedAppend.entry
           : tryFindByPath(document, parent_path.concat(index - 1)) as Block | undefined;
@@ -2375,16 +2381,6 @@ function applyChanges(
         : undefined;
 
       if (isTableArray(parent) || isInlineArray(parent) || isDocument(parent)) {
-        if (is_table_array && !isInteger(last(parent_path))) {
-          const documentItemCount = original.items.length;
-          if (!skipAotCommentNormalization) {
-            normalizeAotEntryComments(original, true);
-          }
-          aotAppendAtDocumentEnd = aotAppendAtDocumentEnd &&
-            index === original.items.length &&
-            documentItemCount === original.items.length;
-        }
-
         // Special handling for InlineArray: preserve original trailing comma format
         if (isInlineArray(parent)) {
           const originalHadTrailingCommas = trailingCommaForAddedItem(
