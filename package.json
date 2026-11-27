@@ -72,7 +72,7 @@
     "bench:patch": "node benchmark/patch-benchmark.mjs",
     "bench:patch-lite": "node benchmark/patch-lite-bundle-size.mjs",
     "profile": "node benchmark/profile.mjs",
-    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsdown",
+    "build": "node scripts/clean-dist.mjs && tsdown",
     "build:demo": "node scripts/build-demo.mjs",
     "build:dev": "node scripts/prepare-dev-package.mjs",
     "build:lite": "node scripts/prepare-lite-package.mjs",
