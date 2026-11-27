@@ -3,3 +3,6 @@ package = "js-yaml"
 max_version = "4"
 ecosystem = "node"
 reason = "upstream pin (renovate.jsonc): js-yaml 5 is stricter YAML 1.2 and breaks the spec-test fixtures"
+
+[verify]
+online_gates = ["publish:jsr"]  # jsr publish --dry-run asks the JSR registry
