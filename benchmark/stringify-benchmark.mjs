@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import { execSync } from 'child_process';
 import Benchmark from 'benchmark';
 import { globSync } from 'glob';
-import mri from 'mri';
+import { parseArgs } from 'node:util';
 
 const { Suite, formatNumber } = Benchmark;
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -169,11 +169,21 @@ async function loadModule(modulePath) {
 }
 
 // Parse command line args
-const { help, sample, detailed, package: packageIndex, file, versions, output, self, _: filter } = mri(process.argv.slice(2).filter(a => a !== '--'), {
-  boolean: ['help', 'sample', 'detailed', 'output', 'self'],
-  string: ['file', 'versions'],
-  number: ['package']
+const { values: { help, sample, detailed, package: packageArg, file, versions, output, self }, positionals: filter } = parseArgs({
+  args: process.argv.slice(2).filter(a => a !== '--'),
+  options: {
+    help: { type: 'boolean' },
+    sample: { type: 'boolean' },
+    detailed: { type: 'boolean' },
+    output: { type: 'boolean' },
+    self: { type: 'boolean' },
+    file: { type: 'string' },
+    versions: { type: 'string' },
+    package: { type: 'string' },
+  },
+  allowPositionals: true,
 });
+const packageIndex = packageArg === undefined ? undefined : Number(packageArg);
 
 if (help) {
   console.log(`Run stringify benchmarks for TOML implementations
