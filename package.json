@@ -72,7 +72,7 @@
     "bench:patch": "node benchmark/patch-benchmark.mjs",
     "bench:patch-lite": "node benchmark/patch-lite-bundle-size.mjs",
     "profile": "node benchmark/profile.mjs",
-    "build": "rimraf dist && tsdown",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsdown",
     "build:demo": "node scripts/build-demo.mjs",
     "build:dev": "node scripts/prepare-dev-package.mjs",
     "build:lite": "node scripts/prepare-lite-package.mjs",
@@ -96,20 +96,13 @@
     "glob": "^14.0.5",
     "js-yaml": "4.3.2",
     "jsr": "^0.14.0",
-    "mri": "^1",
     "npm-run-all2": "^9.0.0",
     "oxlint": "^1.55.0",
-    "rimraf": "^6.1.4",
     "smol-toml": "^1.9.0",
     "tsdown": "^0.23.0",
-    "tslib": "^2.0.0",
     "turbo": "^2.11.11",
     "typescript": "7.0.2",
     "vitest": "^5.1.0"
-  },
-  "prettier": {
-    "singleQuote": true,
-    "printWidth": 100
   },
   "files": [
     "dist/toml-patch.js",

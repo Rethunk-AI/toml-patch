@@ -25,7 +25,7 @@ import { join, dirname, resolve } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { execSync } from 'child_process';
 import Benchmark from 'benchmark';
-import mri from 'mri';
+import { parseArgs } from 'node:util';
 import { Temporal } from '@js-temporal/polyfill';
 import { checkThresholds } from './check-thresholds.mjs';
 import { buildRankedTable, buildReport } from './ranked-tables.mjs';
@@ -42,9 +42,16 @@ const MARKDOWN_PATH = join(__dirname, '..', 'benchmark-fixtures.md');
 
 globalThis.Temporal ??= Temporal;
 
-const { versions, baseline, all, list, type } = mri(process.argv.slice(2).filter((arg) => arg !== '--'), {
-  boolean: ['all', 'list'],
-  string: ['versions', 'baseline', 'type'],
+const { values: { versions, baseline, all, list, type } } = parseArgs({
+  args: process.argv.slice(2).filter((arg) => arg !== '--'),
+  options: {
+    all: { type: 'boolean' },
+    list: { type: 'boolean' },
+    versions: { type: 'string' },
+    baseline: { type: 'string' },
+    type: { type: 'string' },
+  },
+  strict: false,
 });
 if (type && !['parse', 'stringify'].includes(type)) {
   throw new Error(`Unknown benchmark type "${type}"; expected "parse" or "stringify".`);
