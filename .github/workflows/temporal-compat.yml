@@ -49,7 +49,7 @@ jobs:
         run: |
           cd "$(mktemp -d)"
           npm install @js-temporal/polyfill
-          cp -r node_modules "$GITHUB_WORKSPACE"
+          cp -R node_modules "$GITHUB_WORKSPACE"
       - name: Smoke test (comprehensive)
         id: smoke
         continue-on-error: true
