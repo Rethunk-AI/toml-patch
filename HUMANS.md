@@ -38,7 +38,7 @@ For browser usage, you can use unpkg:
 
 ```html
 <script type="module">
-  import * as TOML from 'https://unpkg.com/@decimalturn/toml-patch@v3.3.2/dist/toml-patch.js';
+  import * as TOML from 'https://unpkg.com/@decimalturn/toml-patch@v3.3.3/dist/toml-patch.js';
 </script>
 ```
 
