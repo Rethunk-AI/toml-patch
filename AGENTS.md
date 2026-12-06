@@ -11,7 +11,7 @@ Rethunk-AI's fork of DecimalTurn/toml-patch (published as `@decimalturn/toml-pat
 
 ## Gate
 
-CI (`test-and-build.yml`) on Node 22, 24 and 26 runs, in order: `pnpm run typecheck`, `lint` (oxlint), `build`, `test:dev`, `test:all` (vitest, vitest JS config, Playwright), `fuzz1`, `specs`, and `test:go` (needs Go and the pinned `toml-test`). Locally, run at least `pnpm run typecheck && pnpm run lint && pnpm test`. `.gate.toml` adds one gate, a `jsr publish --dry-run`, because `publish.yml` needs registry auth.
+CI (`test-and-build.yml`) on Node 22, 24 and 26 runs, in order: `pnpm run typecheck`, `lint` (oxlint), `build`, `test:dev`, `test:all` (vitest, vitest JS config, Playwright), `fuzz1`, `specs`, and `test:go` (needs Go and the pinned `toml-test`). Locally, run at least `pnpm run typecheck && pnpm run lint && pnpm test`. `.gate.toml` adds `publish:jsr` (a `jsr publish --dry-run`, because `publish.yml` needs registry auth), `playwright:install` (chromium without apt deps) and `fuzz1` (e2e only locally).
 
 ## Invariants
 
