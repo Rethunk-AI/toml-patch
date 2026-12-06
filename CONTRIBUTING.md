@@ -17,6 +17,7 @@ The project includes several submodules for testing and compliance:
 - `submodules/spec-tests` - TOML specification test suite
 - `submodules/toml-test` - Additional TOML test cases
 - `submodules/iarna-toml` - Reference implementation for benchmarking
+- `submodules/smol-toml` - Cross-parser comparisons
 
 To update all submodules to their latest versions:
 
