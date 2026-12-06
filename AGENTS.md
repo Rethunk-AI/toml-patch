@@ -18,5 +18,4 @@ CI (`test-and-build.yml`) on Node 22, 24 and 26 runs, in order: `pnpm run typech
 - Untouched lines are byte-identical after a patch: comments, tabs, trailing whitespace and line endings. A change that reformats unrelated lines is a bug.
 - The package has no runtime dependencies; keep it that way (`sideEffects: false`).
 - A user-visible change adds a `CHANGELOG.md` entry; `changelog-check.yml` enforces it.
-- Fixes that help every user belong upstream too; keep commits small enough to send as a PR to DecimalTurn/toml-patch.
 - pnpm only (the pinned version is in `package.json`); do not add a different lockfile.
