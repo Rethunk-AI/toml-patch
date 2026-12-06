@@ -47,7 +47,7 @@ pnpm run build
 
 This command:
 - Cleans the `dist/` directory
-- Runs Rollup to bundle the code
+- Runs tsdown to bundle the code
 - Generates ESM (ES modules) format output
 - Creates TypeScript declaration files
 
