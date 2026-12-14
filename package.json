@@ -86,7 +86,7 @@
     "publish:jsr": "jsr publish --allow-dirty"
   },
   "devDependencies": {
-    "@decimalturn/toml-patch": "3.3.5",
+    "@decimalturn/toml-patch": "3.3.6",
     "@js-temporal/polyfill": "^0.5.1",
     "@playwright/test": "^1.66.0",
     "@types/js-yaml": "^4.0.9",
