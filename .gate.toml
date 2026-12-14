@@ -1,3 +1,6 @@
+# README.md and LICENSE ship in the package that publish:jsr dry-runs, so they stay gate input.
+inert = ["AGENTS.md", "CLAUDE.md", "CHANGELOG.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "HUMANS.md"]
+
 # publish.yml runs `publish:jsr`, which needs registry auth; locally check the same package with a dry run.
 [gates."publish:jsr"]
 run = "pnpm exec jsr publish --dry-run --allow-dirty"
