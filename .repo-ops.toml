@@ -1,0 +1,2 @@
+[verify]
+online_gates = ["publish:jsr"]  # jsr publish --dry-run asks the JSR registry

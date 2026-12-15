@@ -2,7 +2,7 @@ import { promisify } from 'util';
 import { join, basename } from 'path';
 import { readFile as _readFile, existsSync, readFileSync } from 'fs';
 import { sync as glob } from 'glob';
-import { load } from 'js-yaml';
+import { load, CORE_SCHEMA, timestampTag } from 'js-yaml';
 import { parse, LocalDate, LocalDateTime, LocalTime, OffsetDateTime } from '../src/';
 
 const readFile = promisify(_readFile);
@@ -162,12 +162,28 @@ test('toml-test - includes invalid control/rawmulti-cr fixture', () => {
   expect(hasRawMultiCr).toBe(true);
 });
 
+// js-yaml 5 uses CORE_SCHEMA, which has no timestamp tag; the fixtures expect
+// dates (js-yaml 4 resolved them by default).
+const YAML_SCHEMA = CORE_SCHEMA.withTags(timestampTag);
+
+// Some fixtures put the closing bracket of a multi-line flow sequence at the
+// indent of its parent key, which is invalid YAML 1.2 (js-yaml 5 rejects it
+// with "deficient indentation"; js-yaml 4 accepted it), and spec-comment-mid-array
+// has comments glued to a comma or bracket (`123,#as`, `]# and`), which need a space first.
+// The fixtures are submodule data, so normalise both here instead of editing them.
+function indentFlowClosers(yaml: string): string {
+  return yaml.replace(/^( *)\]/gm, '$1  ]').replace(/([,\]])#/g, '$1 #');
+}
+
 // Generate tests for spec-test valid
 spec_test.forEach(([name, input_file, expected_file]) => {
   const testFn = SKIPPED_VALID_TESTS.includes(name as string) ? test.skip : test;
   testFn(`spec-test - ${name}`, async () => {
     const input = await readFile(input_file, 'utf8');
-    const raw = load(await readFile(expected_file, 'utf8'), { maxDepth: 2000 } as any);
+    const raw = load(indentFlowClosers(await readFile(expected_file, 'utf8')), {
+      maxDepth: 2000,
+      schema: YAML_SCHEMA,
+    });
     const expected = expandYAMLNumbers(raw);
     const actual = parse(input, { integersAsBigInt: false });
     expect(actual).toEqual(expected);
