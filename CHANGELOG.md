@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.3.4] - 2026-12-15
+
 ### Changed
 
 - CI: run the toml-test binary at the same commit as `submodules/toml-test` (`9eef1b9`) instead of `v2.1.0`.
