@@ -27,8 +27,7 @@
       "groupSlug": "all-minor-patch",
       // A negation-only pattern matches everything except what's negated.
       "matchPackageNames": [
-          "!pnpm", // pnpm is handled seperately in the first packageRule above.
-          "!js-yaml" // js-yaml v5 has stricter YAML 1.2 compliance that breaks spec-test fixtures.
+          "!pnpm" // pnpm is handled seperately in the first packageRule above.
         ], 
 
       
