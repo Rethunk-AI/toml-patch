@@ -88,11 +88,11 @@
   "devDependencies": {
     "@decimalturn/toml-patch": "3.3.6",
     "@js-temporal/polyfill": "^0.5.1",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "benchmark": "^2.1.4",
     "dedent": "^1.7.2",
-    "glob": "^15.0.5",
+    "glob": "^15.0.8",
     "js-yaml": "^5.6.0",
     "jsr": "^0.16.1",
     "npm-run-all2": "^9.1.0",
@@ -100,7 +100,7 @@
     "smol-toml": "^1.9.1",
     "tsdown": "^0.23.10",
     "turbo": "^2.11.17",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vitest": "^5.1.2"
   },
   "files": [
