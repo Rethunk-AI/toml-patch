@@ -15,6 +15,8 @@
 //     regression tests).
 
 import { appendFileSync, existsSync, readFileSync } from 'fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { randomToml, SeededRandom } from '../src/__tests__/randomizer';
 import { parse, patch } from '../src/index';
 import { generateMutation, applyMutation, deepClone } from '../src/__tests__/fuzz-patch';
@@ -203,7 +205,7 @@ if (dryRun) {
   process.exit(0);
 }
 
-const target = 'src/__tests__/patch.fuzz.test.ts';
+const target = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'src/__tests__/patch.fuzz.test.ts');
 if (!existsSync(target)) {
   console.error(`target not found: ${target}`);
   process.exit(1);
