@@ -83,6 +83,10 @@ pnpm run test:output
 Additional Vitest arguments can be forwarded, for example `pnpm run test:output -- --testNamePattern=16552`.
 The captured output is written to `tmp-test-output.md`, which is ignored by Git.
 
+#### Dependents report
+
+`node scripts/report-dependents.mjs` rebuilds `docs/dependents.md` and `docs/dependents.json`, the npm packages that depend on toml-patch (`--help` lists options).
+
 #### Reproducing fuzz seeds
 
 To check a single seed in the format-aware `fuzz3` harness, run:
