@@ -22,26 +22,32 @@ permissions:
   contents: read
   id-token: write # OIDC authentication with CodSpeed
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   codspeed:
     name: CodSpeed benchmarks
     if: vars.CODSPEED_ENABLED == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
     - name: Checkout
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       with:
+        persist-credentials: false
         submodules: true # the parse and stringify documents
     - name: Setup Node.js
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: 24.x
     - name: Setup pnpm
-      uses: pnpm/action-setup@v6
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       with:
         run_install: false
     # Protection Against Supply Chain Attacks: https://socket.dev/blog/introducing-socket-firewall
-    - uses: socketdev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
+    - uses: socketdev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
       with:
         mode: firewall
         firewall-version: latest # or use a pinned version (see releases)
@@ -52,7 +58,7 @@ jobs:
     - name: Build
       run: pnpm run build
     - name: Run benchmarks
-      uses: CodSpeedHQ/action@v5
+      uses: CodSpeedHQ/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16 # v5
       with:
         mode: simulation
         run: pnpm run codspeed
