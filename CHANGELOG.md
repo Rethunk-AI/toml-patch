@@ -9,6 +9,23 @@ Version labels identify the affected distribution: (full) is the standard packag
 
 ## [Unreleased]
 
+### Changed
+
+- CI (full+lite): run the toml-test binary at the same commit as `submodules/toml-test` (`9eef1b9`) instead of `v2.1.0`.
+
+### Fixed
+
+- Patching (full): an entry appended to an array of tables lands after the last entry when a comment sits between entries, instead of before it (which reordered the array).
+- Patching (full): whitespace inside table header brackets (`[ a ]`, `[[ a ]]`) survives every patch.
+- Patching (full): tabs and trailing whitespace on untouched and rebuilt lines survive, so an untouched line stays byte-identical.
+- Patching (full): newlines inside multiline strings keep their original bytes instead of being rewritten to the document's line ending.
+- Patching (lite): a `Date` replacing a time-only value writes the date-time instead of dropping the date.
+- Parsing (full): nesting too deep for the JavaScript stack throws a `ParseError` with the `RangeError` as its cause, instead of the bare `RangeError`.
+- Parsing (full+lite): a leap second (`23:59:60`) is an error instead of an Invalid Date that stringified as `NaN`.
+- TomlDocument (full): a `__proto__` table or key stays an own property in `toJsObject` and `patch` instead of becoming the object's prototype.
+- TomlDocument (full): `update` accepts replacement text whose line endings differ from the document's.
+- Format (full): a `trailingNewline` that is negative, fractional or infinite is rejected with a `TypeError`.
+
 ## [3.3.6] - 2026-12-14
 
 ### Changed
