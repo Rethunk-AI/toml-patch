@@ -1,13 +1,15 @@
 {
+  "extends": "@rethunk/canon/ts/__context/library/typescript/tsconfig.json",
   "compilerOptions": {
-    "strict": true,
     "target": "es2025",
-    "moduleResolution": "bundler",
     "types": ["node", "vitest/globals"],
     "lib": ["es2025"],
-    "esModuleInterop": true,
-    "noEmit": true,
-    "skipLibCheck": true
+    // Upstream's source does not meet these five; annotating it would conflict with every upstream merge.
+    "noUncheckedIndexedAccess": false,
+    "verbatimModuleSyntax": false,
+    "erasableSyntaxOnly": false,
+    "noImplicitReturns": false,
+    "noImplicitOverride": false
   },
   "include": ["*.ts", "src/**/*", "tsdown.config.ts"],
   "exclude": ["node_modules"]

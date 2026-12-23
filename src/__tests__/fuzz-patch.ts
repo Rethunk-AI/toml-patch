@@ -882,7 +882,7 @@ function main() {
       }
       if (result.modifiedObj) {
         console.log('--- Modified object (JSON) ---');
-        console.log(JSON.stringify(result.modifiedObj, (k, v) =>
+        console.log(JSON.stringify(result.modifiedObj, (_k, v) =>
           typeof v === 'bigint' ? Number(v) : v, 2));
       }
       if (result.originalToml) {

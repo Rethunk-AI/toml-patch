@@ -26,3 +26,5 @@ submodules/confbox.worktrees/
 docs/Dependents.json
 docs/Dependents.md
 docs/Dependents/
+.turbo
+*.tsbuildinfo
