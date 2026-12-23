@@ -15,11 +15,18 @@ on:
           - no-bump
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   prepare-release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 30
     outputs:
       tag: ${{ steps.next_version.outputs.tag }}
       sha: ${{ steps.commit.outputs.sha }}
@@ -27,6 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           ref: ${{ github.ref_name }}
           fetch-depth: 0
           fetch-tags: true
@@ -134,12 +142,15 @@ jobs:
 
       - name: Commit changes
         id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "${{ github.event.inputs.version_bump }}" != "no-bump" ]]; then
             git config user.name "github-actions"
             git config user.email "github-actions@github.com"
             git add package.json jsr.jsonc pnpm-lock.yaml CHANGELOG.md README.md
             git commit -m "chore: bump version to ${{ steps.next_version.outputs.version }}"
+            gh auth setup-git
             git push origin "${{ github.ref_name }}"
           else
             echo "Skipping commit (no-bump selected)"
@@ -160,6 +171,7 @@ jobs:
   report:
     needs: prepare-release
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Add release link to summary
         run: |
