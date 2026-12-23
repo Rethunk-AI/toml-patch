@@ -29,7 +29,7 @@
     "preserve-formatting",
     "edit-in-place"
   ],
-  "packageManager": "pnpm@12.20.0",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": ">=16"
   },
@@ -95,22 +95,22 @@
     "@decimalturn/toml-patch": "npm:@decimalturn/toml-patch@3.3.2",
     "@faker-js/faker": "^10.6.0",
     "@js-temporal/polyfill": "^0.5.1",
-    "@playwright/test": "^1.59.1",
+    "@playwright/test": "^1.66.1",
     "@rethunk/canon": "^0.2.0",
-    "@types/node": "^26.0.0",
-    "benchmark": "^2",
-    "dedent": "^1.5.3",
-    "glob": "^14.0.0",
+    "@types/node": "^26.6.12",
+    "benchmark": "^2.1.4",
+    "dedent": "^1.7.2",
+    "glob": "^15.0.9",
     "js-yaml": "^5.6.1",
-    "jsr": "^0.14.0",
-    "npm-run-all2": "^9.0.0",
-    "oxlint": "^1.55.0",
-    "smol-toml": "^1.9.0",
+    "jsr": "^0.16.1",
+    "npm-run-all2": "^9.1.0",
+    "oxlint": "^1.99.0",
+    "smol-toml": "^1.9.1",
     "tinybench": "^6.2.2",
-    "tsdown": "^0.23.0",
+    "tsdown": "^0.23.11",
     "turbo": "^2.11.17",
-    "typescript": "7.0.2",
-    "vitest": "^5.0.0"
+    "typescript": "7.1.2",
+    "vitest": "^5.1.2"
   },
   "files": [
     "dist/toml-patch.js",
