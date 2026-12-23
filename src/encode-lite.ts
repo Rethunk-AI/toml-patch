@@ -72,6 +72,11 @@ function encodeDate(value: Date, existingValue: any): string {
   const raw = existingValue?.raw;
   const native = toTomlPatchDate(value);
   if (typeof raw !== 'string') return native.toISOString();
+  // A bare local time cannot carry a date, so a Date with a real year that
+  // replaces one is written in its own format instead of losing the date.
+  if (DateFormatHelper.IS_TIME_ONLY.test(raw) && value.getUTCFullYear() > 1) {
+    return native.toISOString();
+  }
   return DateFormatHelper.createDateWithOriginalFormat(native, raw).toISOString();
 }
 
