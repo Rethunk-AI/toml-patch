@@ -1,0 +1,7 @@
+paths:
+  .github/workflows/fuzz.yml:
+    ignore:
+      # A documented GitHub key that actionlint does not know yet.
+      - 'unexpected key "cache-mode" for "job" section'
+      # The script passes JavaScript template literals to node in single quotes.
+      - 'shellcheck reported issue in this script: SC2016:.+'
