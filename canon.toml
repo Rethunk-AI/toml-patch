@@ -3,3 +3,5 @@
 "ts-typescript-00004" = "upstream's source does not meet it; annotating it conflicts with every upstream release"
 "ts-typescript-00005" = "upstream's source does not meet it; annotating it conflicts with every upstream release"
 "ts-typescript-00006" = "upstream's source does not meet it; annotating it conflicts with every upstream release"
+"patterns-library-00001" = "fork of upstream; its policy files and workflows are upstream's"
+"patterns-library-00004" = "fork of upstream; its package manifest is upstream's"
