@@ -1,2 +1,4 @@
+verify_owned = ["benchmark/patch-lite-bundle-size.md"]  # the bench:patch-lite gate rewrites it when a dependency moves the bundle size
+
 [verify]
 online_gates = ["publish:jsr"]  # jsr publish --dry-run asks the JSR registry
