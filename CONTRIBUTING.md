@@ -185,12 +185,8 @@ local run. The patch fixtures live in `benchmark/patch-fixtures.mjs`. Timings on
 CI runner still vary by a few percent between identical builds, so the gates
 against the base branch allow 1.3×.
 
-The patch fixtures and the parse and stringify spec examples also run on
-[CodSpeed](https://codspeed.io), which counts instructions under CPU simulation
-instead of timing, so its comparison of a pull request with the base branch is
-nearly free of runner noise. The `CodSpeed` workflow runs once the repository is
-enabled on codspeed.io and the repository variable `CODSPEED_ENABLED` is `true`.
-`pnpm run codspeed` runs the same script locally with plain tinybench timing.
+`pnpm run codspeed` runs the patch fixtures and the parse and stringify spec examples
+locally with plain tinybench timing.
 
 ### Complete Development Cycle
 
