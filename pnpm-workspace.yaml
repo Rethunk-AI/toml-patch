@@ -5,3 +5,4 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - '@decimalturn/toml-patch'
+  - '@rethunk/canon@0.3.0'

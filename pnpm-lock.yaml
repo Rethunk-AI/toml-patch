@@ -201,8 +201,8 @@ importers:
         specifier: ^1.66.1
         version: 1.66.1
       '@rethunk/canon':
-        specifier: ^0.2.0
-        version: 0.2.0
+        specifier: ^0.3.0
+        version: 0.3.0
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -414,8 +414,8 @@ packages:
   '@quansync/fs@1.1.0':
     resolution: {integrity: sha512-qAPG/t3HqML1TlN7sY/pTbEjzFVAKsMjNNMGheyDosro+kT4iw2KCUoHcVdmliwWjorm4elZbgNQyU2eD97eDg==}
 
-  '@rethunk/canon@0.2.0':
-    resolution: {integrity: sha512-RrjINlUWJddxctnZ5GXxIJTTTv4UrVslAtmPtJRMgyB5PHPFpKCBefgZd00T2ijhUEpDE7S/Q0VLAi/9qZWhzQ==}
+  '@rethunk/canon@0.3.0':
+    resolution: {integrity: sha512-GIlR4CkhAYvoOcRk8jwmrLD+5SjkyWR7+6S54TN3dpiqAZjhSJrM4BoeRI2Uh/tThJ0y545coWfKCS0jI3DAhw==}
     engines: {bun: '>=1.5.0'}
     hasBin: true
 
@@ -1471,7 +1471,7 @@ snapshots:
     dependencies:
       quansync: 1.0.0
 
-  '@rethunk/canon@0.2.0': {}
+  '@rethunk/canon@0.3.0': {}
 
   '@rolldown/binding-android-arm-eabi@1.5.1':
     optional: true

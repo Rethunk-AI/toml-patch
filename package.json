@@ -96,7 +96,7 @@
     "@faker-js/faker": "^10.6.0",
     "@js-temporal/polyfill": "^0.5.1",
     "@playwright/test": "^1.66.1",
-    "@rethunk/canon": "^0.2.0",
+    "@rethunk/canon": "^0.3.0",
     "@types/node": "^26.6.12",
     "benchmark": "^2.1.4",
     "dedent": "^1.7.2",
