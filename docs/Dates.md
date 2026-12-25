@@ -107,4 +107,4 @@ patch('z = 2024-01-15T10:30:00+05:30\n', { z: Temporal.PlainDate.from('2025-06-0
 
 Date/time handling is often paired with the `integersAsBigInt` option which controls how TOML integers are represented in JS.
 
-See the [main README](../README.md#parse) for details on `ParseOptions`.
+See the [API reference](./API.md#parsevalue-options) for details on `ParseOptions`.
