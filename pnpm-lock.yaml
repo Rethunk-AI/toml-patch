@@ -189,8 +189,8 @@ importers:
         specifier: ^6.1.1
         version: 6.1.1(debug@4.4.3)(tinybench@6.2.6)
       '@decimalturn/toml-patch':
-        specifier: 3.3.6
-        version: 3.3.6
+        specifier: 3.3.7
+        version: 3.3.7
       '@faker-js/faker':
         specifier: ^10.6.0
         version: 10.6.0
@@ -213,8 +213,8 @@ importers:
         specifier: ^1.7.2
         version: 1.7.2
       glob:
-        specifier: ^15.0.14
-        version: 15.0.14
+        specifier: ^15.0.15
+        version: 15.0.15
       js-yaml:
         specifier: ^5.6.1
         version: 5.6.1
@@ -256,8 +256,8 @@ packages:
     peerDependencies:
       tinybench: '>=4.0.1'
 
-  '@decimalturn/toml-patch@3.3.6':
-    resolution: {integrity: sha512-x73HVxlKdeiM7bXkMbnfx/DrT8+T2Yao8YDLBTv+k/YlhBJFad+FbbX5olzjwveqUTyA2doJiUZXy7yI3V+QPg==}
+  '@decimalturn/toml-patch@3.3.7':
+    resolution: {integrity: sha512-+3hXu97m/5xMQ+Nf2WEfsSVg7s6FN13mVKk/XAPlp4IGaOMBKl6DiYENj5xhbqV5Z3Zg2Z2zGgscwRaoxUu6gQ==}
     engines: {node: '>=16'}
 
   '@faker-js/faker@10.6.0':
@@ -891,8 +891,8 @@ packages:
     resolution: {integrity: sha512-GJFyXMzBJ0PsoY25fwFlo/M8emO5n0w5U6GO3bCFD/5mwuxxOwptAacGM4seBPEe3A7pATofYDbdjB/xNtXTFw==}
     engines: {node: '>=20.20.0'}
 
-  glob@15.0.14:
-    resolution: {integrity: sha512-JkjkvDiWnQ5FkEJrS8ttopgKak3MZMshiBVQBEEiisSdiw1bcE8rGmAz/WkfLXNU9XljJwpWyqvZQIlyg5YTgw==}
+  glob@15.0.15:
+    resolution: {integrity: sha512-pCsvw1D5SH+xXpdQlJvTeWpC7KaiRK0B5odOKqhtRa5UgOOWlsfdT62vjwNqALiNhRpsy9EY9WhlkTmdtE2lZg==}
     engines: {node: 20 || >=22}
 
   gopd@1.2.0:
@@ -1092,8 +1092,8 @@ packages:
     resolution: {integrity: sha512-ojmeN0qd+y0jszEtoY48r0Peq5dwMEkIlCOu6Q5f41lfkswXuKtYrhgoTpLnyIcHm24Uhqx+5Tqm2InSwLhE6Q==}
     engines: {node: '>=8'}
 
-  path-scurry@4.1.5:
-    resolution: {integrity: sha512-yVN2n74Tx+DidAeKDI3u4qjpzNdlbCKQOYZD9pXJ1AD2FiT/ND3t6Mgvh+bMob/wmJMvY3W2dxHHA39EYmx0NA==}
+  path-scurry@4.1.6:
+    resolution: {integrity: sha512-s/ShmLvkGuw2IJ86bTLN+/CdttmMGWtmRjpgeaWCgisossA+iAxvIGuwaQvmTjNap7GXDgoN6Dan+X9G7z8I1g==}
     engines: {node: 20 || >=22}
 
   picocolors@1.1.1:
@@ -1385,7 +1385,7 @@ snapshots:
       - debug
       - supports-color
 
-  '@decimalturn/toml-patch@3.3.6': {}
+  '@decimalturn/toml-patch@3.3.7': {}
 
   '@faker-js/faker@10.6.0': {}
 
@@ -1787,10 +1787,10 @@ snapshots:
     dependencies:
       resolve-pkg-maps: 1.0.0
 
-  glob@15.0.14:
+  glob@15.0.15:
     dependencies:
       minimatch: 11.0.27
-      path-scurry: 4.1.5
+      path-scurry: 4.1.6
 
   gopd@1.2.0: {}
 
@@ -1948,7 +1948,7 @@ snapshots:
 
   path-key@3.1.1: {}
 
-  path-scurry@4.1.5: {}
+  path-scurry@4.1.6: {}
 
   picocolors@1.1.1: {}
 
