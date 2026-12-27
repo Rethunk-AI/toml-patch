@@ -92,7 +92,7 @@
   },
   "devDependencies": {
     "@codspeed/tinybench-plugin": "^6.1.1",
-    "@decimalturn/toml-patch": "3.3.7",
+    "@decimalturn/toml-patch": "^3.3.7",
     "@faker-js/faker": "^10.6.0",
     "@js-temporal/polyfill": "^0.5.1",
     "@playwright/test": "^1.66.1",
@@ -109,7 +109,7 @@
     "tinybench": "^6.2.6",
     "tsdown": "^0.23.13",
     "turbo": "^2.11.17",
-    "typescript": "7.1.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
   "files": [

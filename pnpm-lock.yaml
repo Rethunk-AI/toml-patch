@@ -189,7 +189,7 @@ importers:
         specifier: ^6.1.1
         version: 6.1.1(debug@4.4.3)(tinybench@6.2.6)
       '@decimalturn/toml-patch':
-        specifier: 3.3.7
+        specifier: ^3.3.7
         version: 3.3.7
       '@faker-js/faker':
         specifier: ^10.6.0
@@ -240,7 +240,7 @@ importers:
         specifier: ^2.11.17
         version: 2.11.17
       typescript:
-        specifier: 7.1.2
+        specifier: ^7.1.2
         version: 7.1.2
       vitest:
         specifier: ^5.1.2
