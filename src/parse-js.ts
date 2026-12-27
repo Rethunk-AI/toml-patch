@@ -49,15 +49,10 @@ export default function parseJS(
   const active = new WeakSet<object>();
   active.add(value);
   try {
-    for (const item of walkObject(
-      value,
-      format,
-      depth,
-      parentIsMultiline,
-      [],
-      active,
-      originalReferences
-    )) {
+    const items = run<KeyValue[]>(
+      walkObject(value, format, depth, parentIsMultiline, [], active, originalReferences)
+    );
+    for (const item of items) {
       insert(document, document, item);
     }
   } finally {
@@ -96,6 +91,38 @@ export default function parseJS(
   return formatEmptyLines(document);
 }
 
+/**
+ * The value walkers are generators that yield each child walk instead of calling
+ * it, so input nesting depth costs heap here rather than call stack.
+ */
+type Walk<T> = Generator<Walk<any>, T, any>;
+
+function run<T>(root: Walk<T>): T {
+  const stack: Walk<any>[] = [root];
+  let result: any;
+  let failure: { error: unknown } | undefined;
+  while (stack.length > 0) {
+    const walk = stack[stack.length - 1];
+    try {
+      const step = failure ? walk.throw(failure.error) : walk.next(result);
+      failure = undefined;
+      if (step.done) {
+        stack.pop();
+        result = step.value;
+      } else {
+        stack.push(step.value);
+        result = undefined;
+      }
+    } catch (error) {
+      // Rethrow into the parent so its `finally` blocks run.
+      stack.pop();
+      failure = { error };
+    }
+  }
+  if (failure) throw failure.error;
+  return result;
+}
+
 function* walkObject(
   object: any,
   format: TomlFormat,
@@ -104,14 +131,15 @@ function* walkObject(
   path: Array<string | number>,
   active: WeakSet<object>,
   originalReferences: WeakSet<object>
-): IterableIterator<KeyValue> {
+): Walk<KeyValue[]> {
+  const items: KeyValue[] = [];
   for (const key of Object.keys(object)) {
     const rawValue = object[key];
     if (rawValue === undefined) continue;
     path.push(key);
     let childValue: Value | undefined;
     try {
-      childValue = walkNormalizedValue(
+      childValue = yield walkNormalizedValue(
         rawValue,
         format,
         depth,
@@ -125,13 +153,11 @@ function* walkObject(
       path.pop();
     }
     if (childValue === undefined) continue;
-    yield generateKeyValue(
-      [key],
-      childValue,
-      depth > 0 && !parentIsMultiline,
-      format.escapeSequenceUpperCase
+    items.push(
+      generateKeyValue([key], childValue, depth > 0 && !parentIsMultiline, format.escapeSequenceUpperCase)
     );
   }
+  return items;
 }
 
 function appendCompactInlineItem(
@@ -165,7 +191,7 @@ function appendCompactInlineItem(
   };
 }
 
-function walkValue(
+function* walkValue(
   value: any,
   format: TomlFormat,
   depth: number,
@@ -173,7 +199,7 @@ function walkValue(
   path: Array<string | number>,
   active: WeakSet<object>,
   originalReferences: WeakSet<object>
-): Value {
+): Walk<Value> {
   const minimumDecimals = format.minimumDecimals ?? 0;
 
   if (value === null) {
@@ -211,7 +237,7 @@ function walkValue(
     }
     active.add(value);
     try {
-      return Array.isArray(value)
+      return yield Array.isArray(value)
         ? walkInlineArray(value, format, depth, parentIsMultiline, path, active, originalReferences)
         : walkInlineTable(value, format, depth, parentIsMultiline, path, active, originalReferences);
     } finally {
@@ -220,27 +246,7 @@ function walkValue(
   }
 }
 
-function walkNormalizedValue(
-  rawValue: any,
-  format: TomlFormat,
-  depth: number,
-  parentIsMultiline: boolean,
-  path: Array<string | number>,
-  active: WeakSet<object>,
-  originalReferences: WeakSet<object>,
-  omitUndefined: true
-): Value | undefined;
-function walkNormalizedValue(
-  rawValue: any,
-  format: TomlFormat,
-  depth: number,
-  parentIsMultiline: boolean,
-  path: Array<string | number>,
-  active: WeakSet<object>,
-  originalReferences: WeakSet<object>,
-  omitUndefined?: false
-): Value;
-function walkNormalizedValue(
+function* walkNormalizedValue(
   rawValue: any,
   format: TomlFormat,
   depth: number,
@@ -249,7 +255,7 @@ function walkNormalizedValue(
   active: WeakSet<object>,
   originalReferences: WeakSet<object>,
   omitUndefined = false
-): Value | undefined {
+): Walk<Value | undefined> {
   const original = isTrackableReference(rawValue) ? rawValue : undefined;
   if (original && originalReferences.has(original)) {
     throw new TypeError(`Cannot stringify a circular structure at ${formatValuePath(path)}`);
@@ -259,7 +265,7 @@ function walkNormalizedValue(
   try {
     const value = toJSON(rawValue);
     if (omitUndefined && value === undefined) return undefined;
-    return walkValue(value, format, depth, parentIsMultiline, path, active, originalReferences);
+    return yield walkValue(value, format, depth, parentIsMultiline, path, active, originalReferences);
   } finally {
     if (original) originalReferences.delete(original);
   }
@@ -279,7 +285,7 @@ function formatValuePath(path: Array<string | number>): string {
   return result || '(root)';
 }
 
-function walkInlineArray(
+function* walkInlineArray(
   value: Array<any>,
   format: TomlFormat,
   depth: number,
@@ -287,7 +293,7 @@ function walkInlineArray(
   path: Array<string | number>,
   active: WeakSet<object>,
   originalReferences: WeakSet<object>
-): InlineArray {
+): Walk<InlineArray> {
   const inline_array = generateInlineArray();
   const multiline = !(value.length === 0 && depth > 0) &&
     resolveInlineContainerLayout('array', depth, parentIsMultiline, format);
@@ -299,7 +305,7 @@ function walkInlineArray(
       path.push(index);
       let item: Value;
       try {
-        item = walkNormalizedValue(
+        item = yield walkNormalizedValue(
           value[index],
           format,
           depth + 1,
@@ -326,7 +332,7 @@ function walkInlineArray(
     path.push(index);
     let item: Value;
     try {
-      item = walkNormalizedValue(
+      item = yield walkNormalizedValue(
         value[index],
         format,
         depth + 1,
@@ -350,7 +356,7 @@ function walkInlineArray(
   return inline_array;
 }
 
-function walkInlineTable(
+function* walkInlineTable(
   value: object,
   format: TomlFormat,
   depth: number,
@@ -358,7 +364,7 @@ function walkInlineTable(
   path: Array<string | number>,
   active: WeakSet<object>,
   originalReferences: WeakSet<object>
-): InlineTable {
+): Walk<InlineTable> {
   const inline_table = generateInlineTable();
   const multiline = !(Object.keys(value).length === 0 && depth > 0) &&
     resolveInlineContainerLayout('table', depth, parentIsMultiline, format);
@@ -366,7 +372,7 @@ function walkInlineTable(
   setRootIndentWidth(inline_table, format.indentWidth);
   markStringifyRoot(inline_table);
   if (!multiline) {
-    for (const item of walkObject(value, format, depth + 1, multiline, path, active, originalReferences)) {
+    for (const item of (yield walkObject(value, format, depth + 1, multiline, path, active, originalReferences)) as KeyValue[]) {
       appendCompactInlineItem(inline_table, generateInlineItem(item), format);
     }
     if (inline_table.items.length > 0 && format.trailingComma) {
@@ -376,7 +382,7 @@ function walkInlineTable(
     }
     return inline_table;
   }
-  for (const item of walkObject(value, format, depth + 1, multiline, path, active, originalReferences)) {
+  for (const item of (yield walkObject(value, format, depth + 1, multiline, path, active, originalReferences)) as KeyValue[]) {
     const inline_table_item = generateInlineItem(item);
 
     insert(inline_table, inline_table, inline_table_item);

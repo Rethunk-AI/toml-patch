@@ -1,4 +1,4 @@
-import { parse, patch, parseDocument } from '../index';
+import { parse, patch, parseDocument, stringify } from '../index';
 import ParseError from '../parse-error';
 
 const DEPTH = 20_000;
@@ -6,6 +6,15 @@ const docs = {
   array: `a = ${'['.repeat(DEPTH)}${']'.repeat(DEPTH)}`,
   inlineTable: `a = ${'{b='.repeat(DEPTH)}1${'}'.repeat(DEPTH)}`,
 };
+
+describe('deep nesting', () => {
+  it('stringify walks deeply nested objects without overflowing the stack', () => {
+    let value: object = { b: 1 };
+    for (let i = 1; i < 1000; i++) value = { b: value };
+
+    expect(stringify(value)).toContain('{ b = 1 }');
+  });
+});
 
 describe('too-deep nesting', () => {
   for (const [name, toml] of Object.entries(docs)) {
