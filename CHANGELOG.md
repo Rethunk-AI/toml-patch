@@ -16,6 +16,7 @@ Version labels identify the affected distribution: (full) is the standard packag
 ### Fixed
 
 - Stringify (full+lite): objects nested 1000 levels deep no longer overflow the default stack on Node 22.
+- Patching (full+lite): inline tables nested 1000 levels deep no longer overflow the default stack, whether the document is unchanged (Node 22) or its innermost value is edited (every version). The parser is now the depth limit, at about 1200 nested inline tables.
 - Patching (full): an entry appended to an array of tables lands after the last entry when a comment sits between entries, instead of before it (which reordered the array).
 - Patching (full): whitespace inside table header brackets (`[ a ]`, `[[ a ]]`) survives every patch.
 - Patching (full): tabs and trailing whitespace on untouched and rebuilt lines survive, so an untouched line stays byte-identical.

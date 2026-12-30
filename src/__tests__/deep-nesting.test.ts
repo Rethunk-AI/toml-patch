@@ -16,6 +16,19 @@ describe('deep nesting', () => {
   });
 });
 
+// Above the 1000 levels the benchmark fixtures use, so that a lost margin fails
+// here before it fails there.
+describe('nesting within the stack margin', () => {
+  const nested = (leaf: number) => `a = ${'{ k = '.repeat(1100)}${leaf}${' }'.repeat(1100)}\n`;
+
+  it('patch keeps an unchanged document and edits the innermost value', () => {
+    const toml = nested(1);
+
+    expect(patch(toml, parse(toml))).toBe(toml);
+    expect(patch(toml, parse(nested(2)))).toBe(nested(2));
+  });
+});
+
 describe('too-deep nesting', () => {
   for (const [name, toml] of Object.entries(docs)) {
     for (const [fn, call] of Object.entries({

@@ -73,7 +73,30 @@ export interface DiffOptions {
   orderSource?: any;
 }
 
+/**
+ * A suspended comparison; it yields the comparison of a child value and is
+ * resumed with that child's changes.
+ */
+type DiffStep = Generator<DiffStep, Change[], Change[]>;
+
+// Nested values are compared on an explicit stack of suspended comparisons, so
+// that nesting depth costs heap rather than call stack.
 export default function diff(before: any, after: any, path: Path = [], options: DiffOptions = {}): Change[] {
+  const stack = [diffStep(before, after, path, options)];
+  let changes: Change[] = [];
+  while (stack.length > 0) {
+    const step = stack[stack.length - 1].next(changes);
+    if (step.done) {
+      stack.pop();
+      changes = step.value;
+    } else {
+      stack.push(step.value);
+    }
+  }
+  return changes;
+}
+
+function* diffStep(before: any, after: any, path: Path, options: DiffOptions): DiffStep {
   if (sameValue(before, after) || datesEqual(before, after)) {
     return [];
   }
@@ -88,9 +111,9 @@ export default function diff(before: any, after: any, path: Path = [], options: 
   }
 
   if (Array.isArray(before) && Array.isArray(after)) {
-    return compareArrays(before, after, path, options);
+    return yield* compareArrays(before, after, path, options);
   } else if (isObject(before) && isObject(after)) {
-    return compareObjects(before, after, path, options);
+    return yield* compareObjects(before, after, path, options);
   } else {
     return [
       {
@@ -101,7 +124,7 @@ export default function diff(before: any, after: any, path: Path = [], options: 
   }
 }
 
-function compareObjects(before: any, after: any, path: Path = [], options: DiffOptions = {}): Change[] {
+function* compareObjects(before: any, after: any, path: Path = [], options: DiffOptions = {}): DiffStep {
   let changes: Change[] = [];
 
   // 1. Get keys and stable values
@@ -173,7 +196,7 @@ function compareObjects(before: any, after: any, path: Path = [], options: DiffO
   }
 
   // 2. Check for changes, rename, and removed
-  before_keys.forEach((key, index) => {
+  for (const [index, key] of before_keys.entries()) {
     const sub_path = path.concat(key);
     if (after_key_set.has(key)) {
       const beforeValue = before[key];
@@ -183,7 +206,7 @@ function compareObjects(before: any, after: any, path: Path = [], options: DiffO
         (typeof afterValue === 'number' && !Number.isFinite(afterValue));
       if (options.updateOrder || hasNonFiniteNumber ||
           before_stable[index] !== after_stable_by_key.get(key)) {
-        merge(changes, diff(before[key], after[key], sub_path, options));
+        merge(changes, yield diffStep(before[key], after[key], sub_path, options));
       }
     } else if (renamed.has(key)) {
       changes.push({
@@ -198,7 +221,7 @@ function compareObjects(before: any, after: any, path: Path = [], options: DiffO
         path: sub_path
       });
     }
-  });
+  }
 
   // 3. Check for additions
   after_keys.forEach(key => {
@@ -324,7 +347,7 @@ function hasMixedStringAndObject(values: any[]): boolean {
   return values.length > 4 && values.some(value => typeof value === 'string') && values.some(hasInlineObject);
 }
 
-function compareArrays(before: any[], after: any[], path: Path = [], options: DiffOptions = {}): Change[] {
+function* compareArrays(before: any[], after: any[], path: Path = [], options: DiffOptions = {}): DiffStep {
   let changes: Change[] = [];
 
   // 1. Convert arrays to stable objects
@@ -512,7 +535,7 @@ function compareArrays(before: any[], after: any[], path: Path = [], options: Di
     }
     const removed = !overflow && surplus;
     if (removed) {
-      merge(changes, diff(before_sim[index], after[index], path.concat(index), options));
+      merge(changes, yield diffStep(before_sim[index], after[index], path.concat(index), options));
       before_stable[index] = value;
       before_sim[index] = after[index];
 

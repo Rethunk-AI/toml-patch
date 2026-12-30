@@ -64,6 +64,31 @@ function replaceNewlinesOutside(
   return out;
 }
 
+function directChildren(node: TreeNode): TreeNode[] {
+  if (isKeyValue(node)) return [node.key, node.value];
+  if (isInlineItem(node)) return [node.item];
+  if (hasItem(node)) return [node.item];
+  if (node.type === NodeType.Table || node.type === NodeType.TableArray) {
+    const table = node as Table | TableArray;
+    return [table.key, ...table.items];
+  }
+  return hasItems(node) ? node.items as TreeNode[] : [];
+}
+
+/**
+ * Pre-order walk in document order with an explicit stack, so that nesting depth
+ * costs heap rather than call stack. `visit` returns false to skip children.
+ */
+function walkNodes(roots: Iterable<TreeNode>, visit: (node: TreeNode) => boolean | void): void {
+  const pending = Array.from(roots).reverse();
+  while (pending.length > 0) {
+    const node = pending.pop()!;
+    if (visit(node) === false) continue;
+    const children = directChildren(node);
+    for (let i = children.length - 1; i >= 0; i--) pending.push(children[i]);
+  }
+}
+
 /**
  * Source whitespace between the end of `node` and the end of that line, or ''
  * when something else follows it there. Both emitters build newlines from the
@@ -139,24 +164,31 @@ export default function toTOML(cst: CST, format: TomlFormat): string {
     return position;
   };
 
-  function emitNode(node: TreeNode) {
-    emitNodeBody(node);
-    recordLineTail(node);
+  // Explicit stack: an `exit` entry records the line tail after the children, so
+  // a parent still wins over a child that ends at the same position.
+  function emitNode(root: TreeNode) {
+    const pending: Array<TreeNode | { exit: TreeNode }> = [root];
+    while (pending.length > 0) {
+      const entry = pending.pop()!;
+      if ('exit' in entry) {
+        recordLineTail(entry.exit);
+        continue;
+      }
+      pending.push({ exit: entry });
+      emitNodeBody(entry);
+      const children = directChildren(entry);
+      for (let i = children.length - 1; i >= 0; i--) pending.push(children[i]);
+    }
   }
 
   function emitNodeBody(node: TreeNode) {
     switch (node.type) {
+      // Children are pushed by emitNode; these have nothing of their own.
       case NodeType.Document:
-        for (let i = 0; i < (node as Document).items.length; i++)
-          emitNode((node as Document).items[i]);
+      case NodeType.Table:
+      case NodeType.TableArray:
         break;
 
-      case NodeType.Table: {
-        const tbl = node as Table;
-        emitNode(tbl.key);
-        for (let i = 0; i < tbl.items.length; i++) emitNode(tbl.items[i]);
-        break;
-      }
       case NodeType.TableKey: {
         const tk = node as TableKey;
         // Emit "[key]" in one write instead of three (bracket, key, bracket).
@@ -164,12 +196,6 @@ export default function toTOML(cst: CST, format: TomlFormat): string {
         break;
       }
 
-      case NodeType.TableArray: {
-        const ta = node as TableArray;
-        emitNode(ta.key);
-        for (let i = 0; i < ta.items.length; i++) emitNode(ta.items[i]);
-        break;
-      }
       case NodeType.TableArrayKey: {
         const tak = node as TableArrayKey;
         // Emit "[[key]]" in one write instead of three.
@@ -181,8 +207,6 @@ export default function toTOML(cst: CST, format: TomlFormat): string {
         const kv = node as KeyValue;
         const line = kv.loc.start.line;
         writeSingle(lines, line, kv.equals, '=');
-        emitNode(kv.key);
-        emitNode(kv.value);
         break;
       }
 
@@ -212,7 +236,6 @@ export default function toTOML(cst: CST, format: TomlFormat): string {
         const closing = closingPosition(ia);
         writeSingle(lines, start.line, start.column, '[');
         writeSingle(lines, closing.line, closing.column, ']');
-        for (let i = 0; i < ia.items.length; i++) emitNode(ia.items[i]);
         break;
       }
       case NodeType.InlineTable: {
@@ -221,12 +244,10 @@ export default function toTOML(cst: CST, format: TomlFormat): string {
         const closing = closingPosition(it);
         writeSingle(lines, start.line, start.column, '{');
         writeSingle(lines, closing.line, closing.column, '}');
-        for (let i = 0; i < it.items.length; i++) emitNode(it.items[i]);
         break;
       }
       case NodeType.InlineItem: {
         const ii = node as InlineItem;
-        emitNode(ii.item);
         if (ii.comma) {
           const end = ii.loc.end;
           writeSingle(lines, end.line, end.column, ',');
@@ -269,23 +290,13 @@ export default function toTOML(cst: CST, format: TomlFormat): string {
     // indentation, but every line from the first content line through the
     // closing delimiter is untouchable.
     const contentLines = new Set<number>();
-    const collectStringLines = (node: TreeNode) => {
+    walkNodes(isIterable(cst) ? cst as Iterable<TreeNode> : [cst as unknown as TreeNode], node => {
       if (node.type === NodeType.String && node.loc.end.line > node.loc.start.line) {
         for (let l = node.loc.start.line + 1; l <= node.loc.end.line; l++) {
           contentLines.add(l);
         }
       }
-      if (hasItems(node)) {
-        for (const item of node.items as TreeNode[]) collectStringLines(item);
-      }
-      if (isKeyValue(node)) collectStringLines(node.value);
-      if (isInlineItem(node)) collectStringLines(node.item);
-    };
-    if (isIterable(cst)) {
-      for (const item of cst) collectStringLines(item as TreeNode);
-    } else {
-      collectStringLines(cst as unknown as TreeNode);
-    }
+    });
 
     for (let i = 0; i < lines.length; i++) {
       if (contentLines.has(i + 1)) continue;
@@ -307,7 +318,7 @@ export default function toTOML(cst: CST, format: TomlFormat): string {
   // patch. Only breaks the emitter invented (between records, trailing EOF)
   // follow the document style.
   const stringBreaks = new Map<number, string>();
-  const recordStringBreaks = (node: TreeNode) => {
+  walkNodes(isIterable(cst) ? cst as Iterable<TreeNode> : [cst as unknown as TreeNode], node => {
     if (
       node.type === NodeType.String &&
       node.loc.end.line > node.loc.start.line
@@ -319,17 +330,7 @@ export default function toTOML(cst: CST, format: TomlFormat): string {
         lineIndex += 1;
       }
     }
-    if (hasItems(node)) {
-      for (const item of node.items as TreeNode[]) recordStringBreaks(item);
-    }
-    if (isKeyValue(node)) recordStringBreaks(node.value);
-    if (isInlineItem(node)) recordStringBreaks(node.item);
-  };
-  if (isIterable(cst)) {
-    for (const item of cst) recordStringBreaks(item as TreeNode);
-  } else {
-    recordStringBreaks(cst as unknown as TreeNode);
-  }
+  });
 
   let output = '';
   for (let i = 0; i < lines.length; i++) {
@@ -395,6 +396,9 @@ export function createCopiedRanges() {
  * Clean nodes copy their original text. Dirty nodes emit in structural order,
  * so a stale coordinate can add whitespace but cannot overwrite later text.
  */
+/** A suspended emitter; what it yields is the child emitter to run next. */
+type Emit = Generator<Emit, void, void>;
+
 export function toTOMLCursor(cst: CST, format: TomlFormat): string {
   const roots = isIterable(cst)
     ? Array.from(cst as Iterable<TreeNode>)
@@ -408,17 +412,9 @@ export function toTOMLCursor(cst: CST, format: TomlFormat): string {
   let line = 1;
   let column = 0;
 
-  const collectComments = (node: TreeNode): void => {
+  walkNodes(roots, node => {
     if (node.type === NodeType.Comment) hostedComments.push(node as Comment);
-    if (isKeyValue(node)) collectComments(node.value);
-    else if (isInlineItem(node)) collectComments(node.item);
-    else if (node.type === NodeType.Table || node.type === NodeType.TableArray) {
-      for (const item of (node as Table | TableArray).items) collectComments(item);
-    } else if (hasItems(node)) {
-      for (const item of node.items as TreeNode[]) collectComments(item);
-    }
-  };
-  for (const root of roots) collectComments(root);
+  });
 
   // Inline containers that are direct values of block-level key-values
   // (Document, Table or TableArray). When such a container is emptied, its
@@ -519,17 +515,6 @@ export function toTOMLCursor(cst: CST, format: TomlFormat): string {
     }
   };
 
-  const directChildren = (node: TreeNode): TreeNode[] => {
-    if (isKeyValue(node)) return [node.key, node.value];
-    if (isInlineItem(node)) return [node.item];
-    if (hasItem(node)) return [node.item];
-    if (node.type === NodeType.Table || node.type === NodeType.TableArray) {
-      const table = node as Table | TableArray;
-      return [table.key, ...table.items];
-    }
-    return hasItems(node) ? node.items as TreeNode[] : [];
-  };
-
   const sourceSubtreeReusable = (node: TreeNode): boolean => {
     const pending = [node];
     while (pending.length > 0) {
@@ -600,7 +585,7 @@ export function toTOMLCursor(cst: CST, format: TomlFormat): string {
       comment.range[1] <= container.range[1];
   };
 
-  const emitInlineItems = (container: InlineArray | InlineTable): void => {
+  function* emitInlineItems(container: InlineArray | InlineTable): Emit {
     const generatedMultilineTable = isInlineTable(container) && isGeneratedNestedTable(container);
     let previous: InlineItem | undefined;
     for (const current of container.items as InlineItem[]) {
@@ -648,7 +633,7 @@ export function toTOMLCursor(cst: CST, format: TomlFormat): string {
         }
         }
       }
-      emitNode(current, false);
+      yield emitNode(current, false);
       for (const comment of hostedComments) {
         if (consumedComments.has(comment)) continue;
         if (!commentBelongsTo(comment, container)) continue;
@@ -714,7 +699,7 @@ export function toTOMLCursor(cst: CST, format: TomlFormat): string {
         }
       }
     }
-  };
+  }
 
   const protectCopiedStrings = (
     node: TreeNode,
@@ -722,26 +707,26 @@ export function toTOMLCursor(cst: CST, format: TomlFormat): string {
     outputStart: number,
     copyLength: number,
   ): void => {
-    if (node.type === NodeType.String && node.range) {
-      const rel = node.range[0] - copySourceStart;
-      const len = node.range[1] - node.range[0];
+    walkNodes([node], child => {
+      if (child.type !== NodeType.String || !child.range) return;
+      const rel = child.range[0] - copySourceStart;
+      const len = child.range[1] - child.range[0];
       if (rel >= 0 && rel + len <= copyLength) {
         protectedRanges.push([outputStart + rel, outputStart + rel + len]);
       }
-      return;
-    }
-    for (const child of directChildren(node)) {
-      protectCopiedStrings(child, copySourceStart, outputStart, copyLength);
-    }
+      return false;
+    });
   };
 
-  const emitNode = (node: TreeNode, place = true): void => {
-    emitNodeBody(node, place);
+  // The emitters are generators that yield each child to `runEmit`, which keeps
+  // them on its own stack: nesting depth then costs heap rather than call stack.
+  function* emitNode(node: TreeNode, place = true): Emit {
+    yield* emitNodeBody(node, place);
     const tail = sourceLineTail(node);
     if (tail.length > 0) lineTail = tail;
-  };
+  }
 
-  const emitNodeBody = (node: TreeNode, place = true): void => {
+  function* emitNodeBody(node: TreeNode, place = true): Emit {
     if (node.type === NodeType.Comment && consumedComments.has(node as Comment)) return;
     const source = getNodeSource(node);
     if (source !== undefined && node.range && copiedRanges.covers(source, node.range[0], node.range[1])) {
@@ -767,12 +752,12 @@ export function toTOMLCursor(cst: CST, format: TomlFormat): string {
 
     switch (node.type) {
       case NodeType.Document:
-        for (const item of (node as Document).items) emitNode(item);
+        for (const item of (node as Document).items) yield emitNode(item);
         break;
       case NodeType.Table: {
         const table = node as Table;
-        emitNode(table.key, place);
-        for (const item of table.items) emitNode(item);
+        yield emitNode(table.key, place);
+        for (const item of table.items) yield emitNode(item);
         break;
       }
       case NodeType.TableKey: {
@@ -783,8 +768,8 @@ export function toTOMLCursor(cst: CST, format: TomlFormat): string {
       }
       case NodeType.TableArray: {
         const tableArray = node as TableArray;
-        emitNode(tableArray.key, place);
-        for (const item of tableArray.items) emitNode(item);
+        yield emitNode(tableArray.key, place);
+        for (const item of tableArray.items) yield emitNode(item);
         break;
       }
       case NodeType.TableArrayKey: {
@@ -796,14 +781,14 @@ export function toTOMLCursor(cst: CST, format: TomlFormat): string {
       case NodeType.KeyValue: {
         const keyValue = node as KeyValue;
         if (place) advanceTo(keyValue.loc.start.line, keyValue.loc.start.column);
-        emitNode(keyValue.key, false);
+        yield emitNode(keyValue.key, false);
         appendRelativeGap(keyValue.key.loc.end, {
           line: keyValue.loc.start.line,
           column: keyValue.equals
         });
         append('=');
         appendRelativeGap({ line: keyValue.loc.start.line, column: keyValue.equals + 1 }, keyValue.value.loc.start);
-        emitNode(keyValue.value, false);
+        yield emitNode(keyValue.value, false);
         break;
       }
       case NodeType.Key:
@@ -838,7 +823,7 @@ export function toTOMLCursor(cst: CST, format: TomlFormat): string {
         const array = node as InlineArray;
         if (place) advanceTo(array.loc.start.line, array.loc.start.column);
         append('[');
-        emitInlineItems(array);
+        yield* emitInlineItems(array);
         append(']');
         break;
       }
@@ -846,13 +831,13 @@ export function toTOMLCursor(cst: CST, format: TomlFormat): string {
         const table = node as InlineTable;
         if (place) advanceTo(table.loc.start.line, table.loc.start.column);
         append('{');
-        emitInlineItems(table);
+        yield* emitInlineItems(table);
         append('}');
         break;
       }
       case NodeType.InlineItem: {
         const item = node as InlineItem;
-        emitNode(item.item, false);
+        yield emitNode(item.item, false);
         if (item.comma) {
           const source = getNodeSource(item);
           if (source && item.range && item.item.range && getNodeSource(item.item) === source) {
@@ -870,9 +855,18 @@ export function toTOMLCursor(cst: CST, format: TomlFormat): string {
       default:
         throw new Error(`toTOMLCursor: Unrecognized node type: ${String((node as any).type)}`);
     }
-  };
+  }
 
-  for (const root of roots) emitNode(root);
+  function runEmit(root: Emit): void {
+    const stack = [root];
+    while (stack.length > 0) {
+      const step = stack[stack.length - 1].next();
+      if (step.done) stack.pop();
+      else stack.push(step.value);
+    }
+  }
+
+  for (const root of roots) runEmit(emitNode(root));
   if (lineTail !== undefined && lineTail.length > 0) chunks.push(lineTail);
 
   // Structural newlines follow format.newLine. Bytes inside string values do
