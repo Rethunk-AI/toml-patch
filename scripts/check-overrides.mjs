@@ -54,6 +54,8 @@ const overrides = workspace.overrides || {};
 
 if (Object.keys(overrides).length === 0) {
   console.log('No overrides found in pnpm-workspace.yaml');
+  // The workflow reads a run with no Summary line as the check itself failing.
+  console.log('Summary: 0 needed, 0 stale, 0 unchecked');
   process.exit(0);
 }
 
