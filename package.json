@@ -108,7 +108,7 @@
     "smol-toml": "^1.9.1",
     "tinybench": "^6.2.6",
     "tsdown": "^0.23.13",
-    "turbo": "^2.11.18",
+    "turbo": "^2.11.19",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
