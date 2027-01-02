@@ -7,3 +7,4 @@
 "patterns-library-00004" = "fork of upstream; its package manifest is upstream's"
 "patterns-library-00005" = "fork of upstream; its editor and attribute files are upstream's"
 "ts-patterns-package-manager-00001" = "fork of upstream; upstream builds with pnpm"
+"patterns-ci-gate-00011" = "fork of upstream; the snapshot tests and __snapshots__ are upstream's"
